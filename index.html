@@ -1,0 +1,114 @@
+
+<!DOCTYPE html>
+<html lang="ko" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>우리가족 건강관리</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        slate: {
+                            850: '#1e293b',
+                            950: '#020617',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body { 
+            font-family: 'Pretendard', sans-serif; 
+            letter-spacing: -0.05em;
+        }
+        ::-webkit-scrollbar { display: none; }
+        html, body, * { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        /* Snow Effect - 최상단 배치 */
+        .snow-container {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 9999; overflow: hidden;
+        }
+        .snowflake {
+            position: absolute;
+            background: white; border-radius: 50%; 
+            animation: fall linear infinite;
+            will-change: transform, opacity;
+        }
+        
+        .snowflake.near { filter: blur(2px); z-index: 10001; }
+        .snowflake.mid { filter: blur(1px); z-index: 10000; }
+        .snowflake.far { filter: blur(0px); z-index: 9999; }
+
+        @keyframes fall {
+            0% { transform: translateY(-10vh) translateX(0); opacity: 0; }
+            10% { opacity: var(--snow-opacity); }
+            90% { opacity: var(--snow-opacity); }
+            100% { transform: translateY(110vh) translateX(var(--snow-drift)); opacity: 0; }
+        }
+
+        /* Firework Effect - 최상단 배치 */
+        .firework-container {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 9998; overflow: hidden;
+        }
+        
+        .firework-flash {
+            position: absolute;
+            width: 40px; height: 40px;
+            background: white; border-radius: 50%;
+            filter: blur(15px); opacity: 0;
+            animation: flash-animation 0.5s ease-out forwards;
+            z-index: 10002;
+        }
+
+        @keyframes flash-animation {
+            0% { transform: translate(-50%, -50%) scale(0.1); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(2); opacity: 0; }
+        }
+
+        .firework-particle {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0;
+            animation: firework-burst-rich 1.8s cubic-bezier(0.1, 0.8, 0.3, 1) forwards;
+        }
+
+        @keyframes firework-burst-rich {
+            0% { transform: translate(0, 0) scale(1); opacity: 1; }
+            15% { opacity: 1; }
+            80% { opacity: 0.8; }
+            100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
+        }
+
+        .dark .snowflake { background: white; box-shadow: 0 0 10px rgba(255, 255, 255, 0.5); }
+    </style>
+    <script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@19.2.3",
+    "react-dom/client": "https://esm.sh/react-dom@19.2.3/client",
+    "recharts": "https://esm.sh/recharts@3.6.0",
+    "lucide-react": "https://esm.sh/lucide-react@0.562.0",
+    "@google/genai": "https://esm.sh/@google/genai@1.34.0",
+    "react-dom/": "https://esm.sh/react-dom@^19.2.3/",
+    "react/": "https://esm.sh/react@^19.2.3/"
+  }
+}
+</script>
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 transition-colors duration-300">
+    <div id="root"></div>
+    <script type="module" src="./index.tsx"></script>
+</body>
+</html>
