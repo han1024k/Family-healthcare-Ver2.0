@@ -11,9 +11,7 @@ interface RecordFormProps {
 
 interface ValidationErrors {
   userName?: string;
-  bloodSugar?: string;
-  weight?: string;
-  exerciseMinutes?: string;
+  // Numeric fields are now optional for validation
 }
 
 const RecordForm: React.FC<RecordFormProps> = ({ onAdd, currentUser }) => {
@@ -34,9 +32,7 @@ const RecordForm: React.FC<RecordFormProps> = ({ onAdd, currentUser }) => {
   const validate = (): boolean => {
     const newErrors: ValidationErrors = {};
     if (!userName.trim()) newErrors.userName = '필수';
-    if (!bloodSugar) newErrors.bloodSugar = '필수';
-    if (!weight) newErrors.weight = '필수';
-    if (!exerciseMinutes) newErrors.exerciseMinutes = '필수';
+    // Removed mandatory check for numeric fields to allow auto-0 input
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -50,14 +46,17 @@ const RecordForm: React.FC<RecordFormProps> = ({ onAdd, currentUser }) => {
       const now = new Date();
       selectedDate.setHours(now.getHours(), now.getMinutes(), now.getSeconds());
       const days: DayOfWeek[] = ['일', '월', '화', '수', '목', '금', '토'];
+      
+      // 값이 비어있으면 0으로 처리하여 저장 (Visualizer에서 0은 필터링됨)
       await onAdd({
         userName: userName.trim(),
         day: days[selectedDate.getDay()],
-        bloodSugar: Number(bloodSugar),
-        exerciseMinutes: Number(exerciseMinutes),
-        weight: Number(weight),
+        bloodSugar: bloodSugar === '' ? 0 : Number(bloodSugar),
+        exerciseMinutes: exerciseMinutes === '' ? 0 : Number(exerciseMinutes),
+        weight: weight === '' ? 0 : Number(weight),
         date: selectedDate.toISOString()
       });
+      
       setBloodSugar('');
       setExerciseMinutes('');
       setWeight('');
@@ -91,9 +90,10 @@ const RecordForm: React.FC<RecordFormProps> = ({ onAdd, currentUser }) => {
               type="text"
               value={userName}
               onChange={(e) => setUserName(e.target.value)}
-              className="w-full bg-white/10 dark:bg-slate-800/20 pl-11 pr-4 py-3.5 border border-white/20 dark:border-transparent rounded-2xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:bg-white/20 dark:focus:bg-slate-800/40 backdrop-blur-md transition-all text-sm font-black tracking-tight text-slate-900 dark:text-white shadow-inner"
+              className={`w-full bg-white/10 dark:bg-slate-800/20 pl-11 pr-4 py-3.5 border rounded-2xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:bg-white/20 dark:focus:bg-slate-800/40 backdrop-blur-md transition-all text-sm font-black tracking-tight text-slate-900 dark:text-white shadow-inner ${errors.userName ? 'border-rose-500/50' : 'border-white/20 dark:border-transparent'}`}
               placeholder="이름"
             />
+            {errors.userName && <span className="absolute right-4 top-1/2 -translate-y-1/2 text-[10px] text-rose-500 font-black">필수</span>}
           </div>
 
           <div className="relative group">
@@ -115,7 +115,7 @@ const RecordForm: React.FC<RecordFormProps> = ({ onAdd, currentUser }) => {
                 value={bloodSugar}
                 onChange={(e) => setBloodSugar(e.target.value)}
                 className="w-full bg-white/10 dark:bg-slate-800/20 pl-11 pr-4 py-3.5 border border-white/20 dark:border-transparent rounded-2xl focus:outline-none focus:bg-white/20 dark:focus:bg-slate-800/40 focus:ring-2 focus:ring-rose-500/30 backdrop-blur-md transition-all text-sm font-black tracking-tight text-slate-900 dark:text-white shadow-inner"
-                placeholder="혈당"
+                placeholder="혈당 (미입력시 0)"
               />
             </div>
             <div className="relative group">
@@ -127,7 +127,7 @@ const RecordForm: React.FC<RecordFormProps> = ({ onAdd, currentUser }) => {
                 value={weight}
                 onChange={(e) => setWeight(e.target.value)}
                 className="w-full bg-white/10 dark:bg-slate-800/20 pl-11 pr-4 py-3.5 border border-white/20 dark:border-transparent rounded-2xl focus:outline-none focus:bg-white/20 dark:focus:bg-slate-800/40 focus:ring-2 focus:ring-indigo-500/30 backdrop-blur-md transition-all text-sm font-black tracking-tight text-slate-900 dark:text-white shadow-inner"
-                placeholder="체중"
+                placeholder="체중 (미입력시 0)"
               />
             </div>
           </div>
@@ -140,7 +140,7 @@ const RecordForm: React.FC<RecordFormProps> = ({ onAdd, currentUser }) => {
               value={exerciseMinutes}
               onChange={(e) => setExerciseMinutes(e.target.value)}
               className="w-full bg-white/10 dark:bg-slate-800/20 pl-11 pr-4 py-3.5 border border-white/20 dark:border-transparent rounded-2xl focus:outline-none focus:bg-white/20 dark:focus:bg-slate-800/40 focus:ring-2 focus:ring-blue-500/30 backdrop-blur-md transition-all text-sm font-black tracking-tight text-slate-900 dark:text-white shadow-inner"
-              placeholder="운동 시간 (분)"
+              placeholder="운동 시간 (분, 미입력시 0)"
             />
           </div>
         </div>

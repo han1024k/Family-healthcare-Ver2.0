@@ -96,20 +96,31 @@ const Visualizer: React.FC<VisualizerProps> = ({ records, selectedUser, resetKey
 
   const chartData = useMemo(() => {
     const dateGroups: Record<string, any> = {};
-    records.forEach(r => {
+    
+    // Sort records by date to ensure proper merging if multiple records exist for same day
+    const sortedRecords = [...records].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+
+    sortedRecords.forEach(r => {
       const d = getLocalDateString(r.date);
       if (!dateGroups[d]) {
         dateGroups[d] = { date: d, displayDate: new Date(r.date).toLocaleDateString('ko-KR', { month: '2-digit', day: '2-digit' }) };
       }
-      dateGroups[d][`${r.userName}_BS`] = r.bloodSugar > 0 ? r.bloodSugar : null;
-      dateGroups[d][`${r.userName}_EX`] = r.exerciseMinutes > 0 ? r.exerciseMinutes : null;
-      dateGroups[d][`${r.userName}_WT`] = r.weight > 0 ? r.weight : null;
-      if (r.userName === selectedUser) {
-        dateGroups[d].plotBS = r.bloodSugar > 0 ? r.bloodSugar : null;
-        dateGroups[d].plotEX = r.exerciseMinutes > 0 ? r.exerciseMinutes : null;
-        dateGroups[d].plotWT = r.weight > 0 ? r.weight : null;
+
+      // Only update if value is greater than 0 to filter out 0-value placeholders from spreadsheet
+      if (r.bloodSugar > 0) {
+        dateGroups[d][`${r.userName}_BS`] = r.bloodSugar;
+        if (r.userName === selectedUser) dateGroups[d].plotBS = r.bloodSugar;
+      }
+      if (r.exerciseMinutes > 0) {
+        dateGroups[d][`${r.userName}_EX`] = r.exerciseMinutes;
+        if (r.userName === selectedUser) dateGroups[d].plotEX = r.exerciseMinutes;
+      }
+      if (r.weight > 0) {
+        dateGroups[d][`${r.userName}_WT`] = r.weight;
+        if (r.userName === selectedUser) dateGroups[d].plotWT = r.weight;
       }
     });
+
     return Object.values(dateGroups);
   }, [records, selectedUser]);
 
@@ -118,6 +129,7 @@ const Visualizer: React.FC<VisualizerProps> = ({ records, selectedUser, resetKey
     if (dateRange.start) data = data.filter(r => r.date >= dateRange.start);
     if (dateRange.end) data = data.filter(r => r.date <= dateRange.end);
     data.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+    
     let lastMonthKey = '';
     return data.map((item, index, arr) => {
       const d = new Date(item.date);
@@ -169,10 +181,21 @@ const Visualizer: React.FC<VisualizerProps> = ({ records, selectedUser, resetKey
                 <LineChart data={filteredData} margin={{ left: -10, right: 10, bottom: 0, top: 5 }}>
                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={gridColor} />
                   <XAxis dataKey="axisLabel" tick={{ fontSize: '9px', fontWeight: '900', fill: axisColor }} tickLine={false} axisLine={false} stroke={axisColor} />
-                  <YAxis domain={chart.id === 'WT' ? ['auto', 'auto'] : [0, 'auto']} tick={{ fontSize: '9px', fontWeight: '900', fill: axisColor }} tickLine={false} axisLine={false} width={40} />
+                  {/* Changed domain to ['auto', 'auto'] to avoid forcing the chart to 0 baseline */}
+                  <YAxis domain={['auto', 'auto']} tick={{ fontSize: '9px', fontWeight: '900', fill: axisColor }} tickLine={false} axisLine={false} width={40} />
                   <Tooltip isAnimationActive={false} content={<CustomTooltip isMulti={isMulti} unit={chart.unit} icon={chart.icon} />} cursor={{ stroke: isDarkMode ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)', strokeWidth: 1, strokeDasharray: '4 4' }} wrapperStyle={{ zIndex: 100 }} />
                   {activeUsers.map(user => (
-                    <Line key={user} type="monotone" name={user} dataKey={isMulti ? `${user}_${chart.id}` : `plot${chart.id}`} stroke={isMulti ? userColorMap[user] : chart.color} strokeWidth={2.5} dot={{ r: 2, fill: isMulti ? userColorMap[user] : chart.color, strokeWidth: 1.5, stroke: isDarkMode ? '#0f172a' : '#fff' }} connectNulls isAnimationActive={false} />
+                    <Line 
+                      key={user} 
+                      type="monotone" 
+                      name={user} 
+                      dataKey={isMulti ? `${user}_${chart.id}` : `plot${chart.id}`} 
+                      stroke={isMulti ? userColorMap[user] : chart.color} 
+                      strokeWidth={2.5} 
+                      dot={{ r: 2, fill: isMulti ? userColorMap[user] : chart.color, strokeWidth: 1.5, stroke: isDarkMode ? '#0f172a' : '#fff' }} 
+                      connectNulls={true} 
+                      isAnimationActive={false} 
+                    />
                   ))}
                 </LineChart>
               </ResponsiveContainer>
